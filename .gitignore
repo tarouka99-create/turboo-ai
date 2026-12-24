@@ -1,0 +1,11 @@
+# secrets and runtime state — never commit
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+master.key
+
+node_modules/
+npm-debug.log*
+.DS_Store

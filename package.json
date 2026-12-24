@@ -1,0 +1,11 @@
+{
+  "name": "turboo-ai",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TuRbOoO AI — multi-user, multi-provider AI chat with failover, group mode and name routing.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

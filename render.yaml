@@ -1,0 +1,24 @@
+# One-click deploy on Render (free tier) — gives a permanent URL:
+#   https://<your-service>.onrender.com
+#
+# Steps: push this folder to a GitHub repo → Render → New → Blueprint → pick the repo.
+# Note: the free plan has ephemeral disk, so data/ resets on redeploy; attach a paid
+# disk (mountPath /var/data) before using it for real accounts.
+services:
+  - type: web
+    name: turboo-ai
+    runtime: node
+    plan: free
+    buildCommand: echo "no build step"
+    startCommand: node --disable-warning=ExperimentalWarning server.js
+    envVars:
+      - key: TURBOO_PORT
+        value: 10000
+      - key: TURBOO_HOST
+        value: 0.0.0.0
+      - key: TURBOO_DATA_DIR
+        value: ./data
+      - key: TURBOO_MASTER_KEY
+        generateValue: true
+      - key: TURBOO_TRUST_PROXY
+        value: "1"

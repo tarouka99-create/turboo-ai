@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#171514" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="TuRbOoO AI — منصّة محادثة تجمع كل مزوّدات الذكاء الاصطناعي في واجهة واحدة: مجموعات، تبديل تلقائي عند نفاد الحصة، استدعاء بالاسم، ومستويات تفكير." />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TuRbOoO AI" />
+  <meta property="og:description" content="كل مزوّدات الذكاء الاصطناعي في محادثة واحدة — مجموعات، تبديل تلقائي، ووضع إنشاء." />
+  <meta property="og:image" content="icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>TuRbOoO AI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ===== Boot ===== -->
+  <div id="bootScreen" class="boot-screen">
+    <div class="boot-inner">
+      <div class="brand-mark brand-mark-xl">T</div>
+      <div class="boot-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p class="boot-text" data-i18n="جارٍ التحميل…">جارٍ التحميل…</p>
+    </div>
+  </div>
+
+  <!-- ===== Auth ===== -->
+  <section id="authScreen" class="auth-screen" hidden>
+    <div class="auth-orb auth-orb-1" aria-hidden="true"></div>
+    <div class="auth-orb auth-orb-2" aria-hidden="true"></div>
+
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark brand-mark-lg">T</div>
+        <div class="auth-brand-text">
+          <h1 data-i18n="TuRbOoO AI">TuRbOoO AI</h1>
+          <p data-i18n="مساحة واحدة تجمع كل مزوّدات الذكاء الاصطناعي التي تستخدمها.">مساحة واحدة تجمع كل مزوّدات الذكاء الاصطناعي التي تستخدمها.</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="الدخول أو إنشاء حساب">
+        <button type="button" class="auth-tab is-active" data-auth-mode="login" role="tab" aria-selected="true" data-i18n="تسجيل الدخول">تسجيل الدخول</button>
+        <button type="button" class="auth-tab" data-auth-mode="signup" role="tab" aria-selected="false" data-i18n="حساب جديد">حساب جديد</button>
+      </div>
+
+      <div id="authError" class="form-error" role="alert" hidden></div>
+
+      <form id="loginForm" class="auth-form" novalidate>
+        <label class="field">
+          <span class="field-label" data-i18n="الإيميل">الإيميل</span>
+          <input id="loginEmail" class="input" type="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="you@example.com" required />
+        </label>
+        <label class="field">
+          <span class="field-label" data-i18n="كلمة المرور">كلمة المرور</span>
+          <input id="loginPassword" class="input" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" required />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block" id="loginSubmit" data-i18n="دخول">دخول</button>
+        <p class="auth-links">
+          <button type="button" class="link-btn" id="forgotLink" data-i18n="نسيت كلمة المرور؟">نسيت كلمة المرور؟</button>
+        </p>
+      </form>
+
+      <form id="signupForm" class="auth-form" novalidate hidden>
+        <label class="field">
+          <span class="field-label" data-i18n="الإيميل">الإيميل</span>
+          <input id="signupEmail" class="input" type="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="you@example.com" required />
+        </label>
+        <label class="field">
+          <span class="field-label" data-i18n="كلمة المرور">كلمة المرور</span>
+          <input id="signupPassword" class="input" type="password" dir="ltr" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل" required />
+        </label>
+        <div id="signupNote" class="form-note" hidden data-i18n="التسجيل مغلق حالياً">التسجيل مغلق حالياً</div>
+        <button type="submit" class="btn btn-primary btn-block" id="signupSubmit" data-i18n="إنشاء الحساب">إنشاء الحساب</button>
+      </form>
+
+
+      <form id="verifyForm" class="auth-form" novalidate hidden>
+        <p class="auth-note" data-i18n="أرسلنا رمزاً من 6 أرقام إلى بريدك. أدخله لتأكيد الحساب.">أرسلنا رمزاً من 6 أرقام إلى بريدك. أدخله لتأكيد الحساب.</p>
+        <label class="field">
+          <span class="field-label" data-i18n="رمز التحقق">رمز التحقق</span>
+          <input id="verifyCode" class="input" type="text" dir="ltr" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" required />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block" id="verifySubmit" data-i18n="تأكيد الحساب">تأكيد الحساب</button>
+        <p class="auth-links">
+          <button type="button" class="link-btn" id="verifyResend" data-i18n="إعادة إرسال الرمز">إعادة إرسال الرمز</button>
+          <button type="button" class="link-btn" id="verifyBack" data-i18n="رجوع">رجوع</button>
+        </p>
+      </form>
+
+      <form id="forgotForm" class="auth-form" novalidate hidden>
+        <p class="auth-note" data-i18n="أدخل إيميلك وسنرسل رمزاً لإعادة تعيين كلمة المرور.">أدخل إيميلك وسنرسل رمزاً لإعادة تعيين كلمة المرور.</p>
+        <label class="field">
+          <span class="field-label" data-i18n="الإيميل">الإيميل</span>
+          <input id="forgotEmail" class="input" type="email" dir="ltr" autocomplete="email" inputmode="email" placeholder="you@example.com" required />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block" id="forgotSubmit" data-i18n="إرسال الرمز">إرسال الرمز</button>
+        <p class="auth-links">
+          <button type="button" class="link-btn" id="forgotBack" data-i18n="رجوع">رجوع</button>
+        </p>
+      </form>
+
+      <form id="resetForm" class="auth-form" novalidate hidden>
+        <p class="auth-note" data-i18n="أدخل الرمز المُرسل إلى بريدك ثم كلمة المرور الجديدة.">أدخل الرمز المُرسل إلى بريدك ثم كلمة المرور الجديدة.</p>
+        <label class="field">
+          <span class="field-label" data-i18n="رمز التحقق">رمز التحقق</span>
+          <input id="resetCode" class="input" type="text" dir="ltr" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" required />
+        </label>
+        <label class="field">
+          <span class="field-label" data-i18n="كلمة المرور الجديدة">كلمة المرور الجديدة</span>
+          <input id="resetPassword" class="input" type="password" dir="ltr" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل" required />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block" id="resetSubmit" data-i18n="تغيير كلمة المرور">تغيير كلمة المرور</button>
+        <p class="auth-links">
+          <button type="button" class="link-btn" id="resetBack" data-i18n="رجوع">رجوع</button>
+        </p>
+      </form>
+
+      <div class="auth-lang" role="group" aria-label="اللغة">
+        <button type="button" class="auth-lang-btn" data-lang="ar">العربية</button>
+        <button type="button" class="auth-lang-btn" data-lang="en">English</button>
+        <button type="button" class="auth-lang-btn" data-lang="fr">Français</button>
+      </div>
+      <p class="auth-foot">TuRbOoO AI</p>
+    </div>
+  </section>
+
+  <!-- ===== Closed notice ===== -->
+  <section id="closedScreen" class="closed-screen" hidden>
+    <div class="closed-card">
+      <div class="closed-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="11" width="14" height="9" rx="2" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+      </div>
+      <h1 data-i18n="الموقع مغلق مؤقتاً">الموقع مغلق مؤقتاً</h1>
+      <p data-i18n="نُجري بعض التحديثات ونعود قريباً. شكراً لتفهّمك.">نُجري بعض التحديثات ونعود قريباً. شكراً لتفهّمك.</p>
+      <button type="button" class="btn btn-ghost" id="closedRetry" data-i18n="إعادة المحاولة">إعادة المحاولة</button>
+    </div>
+  </section>
+
+  <!-- ===== App ===== -->
+  <div id="appScreen" class="app" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="القائمة">
+      <div class="sidebar-head">
+        <div class="brand">
+          <span class="brand-mark">T</span>
+          <div class="brand-text">
+            <strong data-i18n="TuRbOoO AI">TuRbOoO AI</strong>
+            <span data-i18n="كل الفريق في محادثة">كل الفريق في محادثة</span>
+          </div>
+        </div>
+        <button type="button" class="icon-btn sidebar-close" id="sidebarClose" aria-label="إغلاق القائمة">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="التنقل">
+        <button type="button" class="nav-item is-active" id="navChat" data-nav="chat">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 8.7 8.7 0 0 1-3.9-.9L3 21l1.9-5.2a8.4 8.4 0 1 1 16.1-4.3z" />
+          </svg>
+          <span data-i18n="المحادثة">المحادثة</span>
+        </button>
+        <button type="button" class="nav-item" id="navAdmin" data-nav="admin" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.5C8 19.2 5 15.5 5 11V6l7-3z" />
+          </svg>
+          <span data-i18n="الإدارة">الإدارة</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label" data-i18n="المزوّدون">المزوّدون</div>
+        <button type="button" class="provider-item provider-all" id="providerAll">
+          <span class="provider-dot provider-dot-all">✦</span>
+          <span class="provider-item-text">
+            <strong data-i18n="الجميع (كل الفريق)">الجميع (كل الفريق)</strong>
+            <small data-i18n="يرسل لكل المزوّدين">يرسل لكل المزوّدين</small>
+          </span>
+          <span class="provider-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+          </span>
+        </button>
+        <div id="sidebarProviders" class="sidebar-providers"></div>
+        <button type="button" class="add-provider-btn" id="sidebarAddProvider" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+          إضافة مزوّد
+        </button>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="me">
+          <div class="me-avatar" id="meAvatar">؟</div>
+          <div class="me-text">
+            <strong id="meEmail">—</strong>
+            <span id="meRole">—</span>
+          </div>
+        </div>
+        <div class="sidebar-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="openSettings" data-i18n="الإعدادات">الإعدادات</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn" data-i18n="تسجيل الخروج">تسجيل الخروج</button>
+        </div>
+      </div>
+    </aside>
+
+    <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة والإعدادات" aria-expanded="false" aria-controls="quickMenu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <div class="topbar-title">
+          <strong id="topbarTitle" data-i18n="TuRbOoO AI">TuRbOoO AI</strong>
+          <small id="topbarSub" data-i18n="جلسة جديدة">جلسة جديدة</small>
+        </div>
+      
+        <div class="topbar-lang">
+          <button type="button" class="icon-btn lang-btn" id="langBtn" aria-label="اللغة" aria-expanded="false" title="اللغة">AR</button>
+          <div id="langMenu" class="attach-menu lang-menu" hidden>
+            <button type="button" class="attach-menu-item" data-lang="ar">العربية</button>
+            <button type="button" class="attach-menu-item" data-lang="en">English</button>
+            <button type="button" class="attach-menu-item" data-lang="fr">Français</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- كل الإعدادات والإضافات في مكان واحد -->
+      <div id="quickMenu" class="quick-menu" role="menu" hidden>
+        <div class="qm-head">
+          <strong data-i18n="القائمة">القائمة</strong>
+          <button type="button" class="icon-btn" id="qmClose" aria-label="إغلاق">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div class="qm-body">
+          <div class="qm-fields">
+<div class="select-wrap">
+            <label class="select-label" for="providerSelect" data-i18n="المزوّد">المزوّد</label>
+            <select id="providerSelect" class="select"></select>
+          </div>
+          <div class="select-wrap">
+            <label class="select-label" for="modelSelect" data-i18n="الموديل">الموديل</label>
+            <select id="modelSelect" class="select"></select>
+          </div>
+          <div class="qm-group">
+            <span class="select-label" id="qmGroupLabel" data-i18n="العمل كمجموعة">العمل كمجموعة</span>
+            <label class="switch-wrap" for="groupToggle">
+              <input type="checkbox" id="groupToggle" class="switch-input" aria-labelledby="qmGroupLabel" />
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+          </div>
+          
+            <label class="select-wrap qm-field">
+              <span class="select-label" for="thinkingSelect" data-i18n="مستوى التفكير">مستوى التفكير</span>
+              <select id="thinkingSelect" class="select">
+                <option value="" data-i18n="افتراضي (بدون)">افتراضي (بدون)</option>
+                <option value="low" data-i18n="منخفض — low">منخفض — low</option>
+                <option value="medium" data-i18n="متوسط — medium">متوسط — medium</option>
+                <option value="high" data-i18n="مرتفع — high">مرتفع — high</option>
+              </select>
+            </label>
+            <label class="select-wrap qm-field">
+              <span class="select-label" for="langSelect">اللغة</span>
+              <select id="langSelect" class="select">
+                <option value="ar">العربية</option>
+                <option value="en">الإنجليزية</option>
+                <option value="fr">الفرنسية</option>
+              </select>
+            </label>
+          </div>
+          <div class="qm-group">
+            <span class="select-label" data-i18n="الوضع">الوضع</span>
+            <div class="segmented" role="group">
+              <button type="button" class="seg-btn is-active" id="modeChat" data-i18n="محادثة">محادثة</button>
+              <button type="button" class="seg-btn" id="modeCreate" data-i18n="إنشاء">إنشاء</button>
+            </div>
+          </div>
+          <div class="qm-sep"></div>
+          <button type="button" class="qm-item" id="qmAddProvider" data-i18n="إضافة مزوّد">إضافة مزوّد</button>
+          <button type="button" class="qm-item" id="qmProviders" data-i18n="المزوّدون">المزوّدون</button>
+          <button type="button" class="qm-item" id="qmSettings" data-i18n="الإعدادات">الإعدادات</button>
+          <button type="button" class="qm-item" id="qmAdmin" hidden data-i18n="الإدارة">الإدارة</button>
+          <button type="button" class="qm-item qm-danger" id="qmLogout" data-i18n="خروج">خروج</button>
+          <p class="qm-build">نسخة <span id="qmBuild" dir="ltr">—</span></p>
+        </div>
+      </div>
+
+      <main id="chatView" class="chat-view">
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-mark">T</div>
+          <h1 id="emptyTitle" data-i18n="TuRbOoO AI">TuRbOoO AI</h1>
+          <p id="emptyText" data-i18n="هنا تجتمع كل مزوّداتك في محادثة واحدة — OpenAI، Anthropic، Gemini أو أي API متوافق. أضف مزوّدك الأول وابدأ.">هنا تجتمع كل مزوّداتك في محادثة واحدة — OpenAI، Anthropic، Gemini أو أي API متوافق. أضف مزوّدك الأول وابدأ.</p>
+          <button type="button" class="btn btn-primary btn-lg" id="emptyAction" data-i18n="أضف مزوّدك الأول">أضف مزوّدك الأول</button>
+          <small id="emptyHint" data-i18n="المفتاح يُخزَّن مشفّراً ولا يظهر في الواجهة.">المفتاح يُخزَّن مشفّراً ولا يظهر في الواجهة.</small>
+        </div>
+
+        <div id="chatHero" class="chat-hero" hidden>
+          <div class="chat-hero-inner">
+            <span class="hero-eyebrow" data-i18n="TuRbOoO AI">TuRbOoO AI</span>
+            <h2 data-i18n="وش تحب نبدأ فيه؟">وش تحب نبدأ فيه؟</h2>
+            <p data-i18n="اختر مزوّداً من الأعلى، أو فعّل «مجموعة» وخلّ الفريق كله يشارك في نفس المحادثة.">اختر مزوّداً من الأعلى، أو فعّل «مجموعة» وخلّ الفريق كله يشارك في نفس المحادثة.</p>
+            <div class="hero-chips">
+              <button type="button" class="chip" data-prompt="اكتب لي إيميل ترحيب قصير لعميل جديد" data-i18n="اكتب إيميل ترحيب لعميل جديد">اكتب إيميل ترحيب لعميل جديد</button>
+              <button type="button" class="chip" data-prompt="@claude اشرح لي الفرق بين REST و GraphQL ببساطة" data-i18n="@claude الفرق بين REST و GraphQL">@claude الفرق بين REST و GraphQL</button>
+              <button type="button" class="chip" data-prompt="اقترح ٥ أفكار لمشروع صغير" data-i18n="٥ أفكار لمشروع صغير">٥ أفكار لمشروع صغير</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="messages" class="messages" aria-live="polite"></div>
+
+        <div id="composer" class="composer" hidden>
+          <div class="agent-row">
+            <button type="button" class="agent-chip" id="agentChip" aria-label="تغيير الوكيل">
+              <span class="agent-chip-dot" aria-hidden="true"></span>
+              <span class="agent-chip-text" id="agentChipText" data-i18n="اختر وكيلاً">اختر وكيلاً</span>
+              <span class="agent-chip-caret" aria-hidden="true">▾</span>
+            </button>
+          </div>
+
+          <div id="pendingFiles" class="pending-files" hidden></div>
+          <input type="file" id="fileInput" multiple hidden />
+
+          <div class="composer-box">
+            <div class="composer-tools">
+              <button type="button" class="icon-btn plus-btn" id="plusBtn" aria-label="إضافة مرفق" aria-expanded="false" title="إضافة مرفق">+</button>
+              <div id="attachMenu" class="attach-menu" hidden>
+                <button type="button" class="attach-menu-item" id="menuFile" data-i18n="ملف أو صورة أو فيديو">📎 ملف أو صورة أو فيديو (PDF، Word، ZIP…)</button>
+                <button type="button" class="attach-menu-item" id="menuLocation" data-i18n="موقعي">📍 موقعي</button>
+              </div>
+            </div>
+            <textarea id="composerInput" class="composer-input" rows="1" placeholder="اكتب رسالتك هنا…" data-i18n-ph="اكتب رسالتك هنا…" aria-label="نص الرسالة" enterkeyhint="send" dir="auto"></textarea>
+            <button type="button" class="icon-btn mic-btn" id="attachVoice" aria-label="تسجيل صوتي" title="تسجيل صوتي">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" /><path d="M19 11a7 7 0 0 1-14 0" /><path d="M12 18v3" /></svg>
+            </button>
+            <button type="button" class="send-btn" id="sendBtn" aria-label="إرسال" disabled>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 3L10 14" />
+                <path d="M21 3l-7 18-4-7-7-4 18-7z" />
+              </svg>
+            </button>
+          </div>
+
+<div id="usageBar" class="usage-bar" hidden>
+            <span class="usage-item" id="usageTokens">—</span>
+            <span class="usage-sep" aria-hidden="true">·</span>
+            <span class="usage-item" id="usagePercent">—</span>
+            <span class="usage-sep" aria-hidden="true">·</span>
+            <span class="usage-item" id="usageHours">—</span>
+            <span class="usage-meter" aria-hidden="true"><span id="usageMeterFill"></span></span>
+          </div>
+
+        </div>
+      </main>
+
+      <main id="adminView" class="admin-view" hidden>
+        <div class="admin-inner">
+          <div class="admin-head">
+            <div>
+              <h2 data-i18n="الإدارة">الإدارة</h2>
+              <p data-i18n="تحكّم في إتاحة الموقع والتسجيل، وأدر المستخدمين.">تحكّم في إتاحة الموقع والتسجيل، وأدر المستخدمين.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="adminRefresh" data-i18n="تحديث">تحديث</button>
+          </div>
+
+          <div id="adminError" class="form-error" hidden></div>
+
+          <section class="panel">
+            <h3 class="panel-title" data-i18n="إتاحة الموقع">إتاحة الموقع</h3>
+            <div class="setting-row">
+              <div class="setting-text">
+                <strong data-i18n="إغلاق الموقع">إغلاق الموقع</strong>
+                <small data-i18n="يمنع الجميع من استخدام الموقع عدا حسابك.">يمنع الجميع من استخدام الموقع عدا حسابك.</small>
+              </div>
+              <label class="switch-wrap">
+                <input type="checkbox" id="adminSiteClosed" class="switch-input" />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-text">
+                <strong data-i18n="فتح التسجيل">فتح التسجيل</strong>
+                <small data-i18n="السماح بإنشاء حسابات جديدة.">السماح بإنشاء حسابات جديدة.</small>
+              </div>
+              <label class="switch-wrap">
+                <input type="checkbox" id="adminSignupOpen" class="switch-input" />
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3 class="panel-title" data-i18n="المستخدمون">المستخدمون</h3>
+            <div id="adminStats" class="stats" hidden></div>
+            <div class="table-wrap">
+              <table class="user-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="الإيميل">الإيميل</th>
+                    <th data-i18n="الدور">الدور</th>
+                    <th data-i18n="المزوّدون">المزوّدون</th>
+                    <th data-i18n="الحالة">الحالة</th>
+                    <th data-i18n="إجراءات">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsers"></tbody>
+              </table>
+            </div>
+            <div id="adminUsersEmpty" class="empty-note" hidden data-i18n="لا يوجد مستخدمون بعد.">لا يوجد مستخدمون بعد.</div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===== Modals ===== -->
+  <div id="modalRoot" class="modal-root" hidden>
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+
+    <div class="modal modal-lg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1" hidden>
+      <div class="modal-head">
+        <h2 id="settingsTitle" data-i18n="الإعدادات">الإعدادات</h2>
+        <button type="button" class="icon-btn" data-close-modal aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <section class="settings-section">
+          <h3 class="section-title" data-i18n="الحساب">الحساب</h3>
+          <div class="account-card">
+            <div class="me-avatar me-avatar-lg" id="settingsAvatar">؟</div>
+            <div class="account-text">
+              <strong id="settingsEmail">—</strong>
+              <span class="role-badge" id="settingsRole" data-i18n="مستخدم">مستخدم</span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="settingsLogout" data-i18n="تسجيل الخروج">تسجيل الخروج</button>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h3 class="section-title" data-i18n="تغيير كلمة المرور">تغيير كلمة المرور</h3>
+          <form id="passwordForm" class="password-form" novalidate>
+            <div id="passwordError" class="form-error" hidden></div>
+            <label class="field">
+              <span class="field-label" data-i18n="كلمة المرور الحالية">كلمة المرور الحالية</span>
+              <input id="currentPassword" class="input" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" required />
+            </label>
+            <label class="field">
+              <span class="field-label" data-i18n="كلمة المرور الجديدة">كلمة المرور الجديدة</span>
+              <input id="newPassword" class="input" type="password" dir="ltr" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل" required />
+            </label>
+            <label class="field">
+              <span class="field-label" data-i18n="تأكيد كلمة المرور">تأكيد كلمة المرور</span>
+              <input id="confirmPassword" class="input" type="password" dir="ltr" autocomplete="new-password" minlength="8" placeholder="أعد كتابتها" required />
+            </label>
+            <button type="submit" class="btn btn-primary btn-sm" id="passwordSubmit" data-i18n="حفظ كلمة المرور">حفظ كلمة المرور</button>
+          </form>
+        </section>
+
+        <section class="settings-section">
+          <div class="section-head">
+            <h3 class="section-title" data-i18n="المزوّدون">المزوّدون</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="settingsAddProvider" data-i18n="إضافة مزوّد">إضافة مزوّد</button>
+          </div>
+          <p class="section-note" id="settingsProviderCount" data-i18n="0 من 6">0 من 6</p>
+          <div id="settingsProviders" class="settings-providers"></div>
+        </section>
+
+        <section class="settings-section">
+          <h3 class="section-title" data-i18n="التفضيلات">التفضيلات</h3>
+          <div class="setting-row">
+            <div class="setting-text">
+              <strong data-i18n="وضع المجموعة">وضع المجموعة</strong>
+              <small data-i18n="كل رسالة تروح لكل المزوّدين المفعّلين، ويجيبون مع بعض.">كل رسالة تروح لكل المزوّدين المفعّلين، ويجيبون مع بعض.</small>
+            </div>
+            <label class="switch-wrap">
+              <input type="checkbox" id="settingsGroupMode" class="switch-input" />
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="modal" id="agentPickerModal" role="dialog" aria-modal="true" aria-labelledby="agentPickerTitle" tabindex="-1" hidden>
+      <div class="modal-head">
+        <h2 id="agentPickerTitle" data-i18n="اختر الوكيل">اختر الوكيل</h2>
+        <button type="button" class="icon-btn" data-close-modal aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input id="agentSearch" class="input agent-search" type="search" dir="auto" placeholder="ابحث باسم المزوّد أو الموديل…" data-i18n-ph="ابحث باسم المزوّد أو الموديل…" autocomplete="off" />
+        <div id="agentList" class="agent-list"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="providerModal" role="dialog" aria-modal="true" aria-labelledby="providerModalTitle" tabindex="-1" hidden>
+      <div class="modal-head">
+        <h2 id="providerModalTitle" data-i18n="إضافة مزوّد">إضافة مزوّد</h2>
+        <button type="button" class="icon-btn" data-close-modal aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <form class="modal-body" id="providerForm" novalidate>
+        <div id="providerError" class="form-error" hidden></div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label" data-i18n="الاسم">الاسم</span>
+            <input id="pName" class="input" type="text" placeholder="مثال: Claude الأساسي" data-i18n-ph="مثال: Claude الأساسي" maxlength="60" required />
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="نوع الـ API">نوع الـ API</span>
+            <select id="pFormat" class="input select-input">
+              <option value="openai" data-i18n="OpenAI متوافق">OpenAI متوافق</option>
+              <option value="anthropic" data-i18n="Anthropic">Anthropic</option>
+              <option value="gemini" data-i18n="Gemini">Gemini</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field-label" data-i18n="عنوان الـ API (Base URL)">عنوان الـ API (Base URL)</span>
+          <input id="pBaseURL" class="input" type="url" dir="ltr" placeholder="https://api.example.com/v1" required />
+        </label>
+
+        <label class="field">
+          <span class="field-label" data-i18n="مفتاح الـ API">مفتاح الـ API</span>
+          <input id="pApiKey" class="input" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="sk-…" />
+          <small class="field-help" id="pApiKeyHelp" data-i18n="عند التعديل، اتركه فارغاً للإبقاء على المفتاح الحالي.">عند التعديل، اتركه فارغاً للإبقاء على المفتاح الحالي.</small>
+        </label>
+
+        <div class="models-block">
+          <div class="models-head">
+            <span class="field-label" data-i18n="الموديلات">الموديلات</span>
+            <div class="models-head-actions">
+              <button type="button" class="btn btn-ghost btn-xs" id="pFetchModels" data-i18n="جلب كل الموديلات">جلب كل الموديلات</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="pAddModel" data-i18n="+ إضافة يدوية">+ إضافة يدوية</button>
+            </div>
+          </div>
+
+          <div id="pModelsPicker" class="models-picker" hidden>
+            <div class="picker-head">
+              <span id="pPickerTitle" class="picker-title" data-i18n="الموديلات المتاحة">الموديلات المتاحة</span>
+              <div class="picker-actions">
+                <button type="button" class="btn btn-ghost btn-xs" id="pPickerAll" data-i18n="تحديد الكل">تحديد الكل</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="pPickerNone" data-i18n="إلغاء التحديد">إلغاء التحديد</button>
+                <button type="button" class="btn btn-primary btn-xs" id="pPickerAdd" data-i18n="إضافة المحدد">إضافة المحدد</button>
+              </div>
+            </div>
+            <input id="pPickerSearch" class="input picker-search" type="search" dir="auto" placeholder="ابحث في الموديلات…" data-i18n-ph="ابحث في الموديلات…" />
+            <div id="pPickerList" class="picker-list"></div>
+            <p class="field-help picker-count" id="pPickerCount" data-i18n="0 محدد">0 محدد</p>
+          </div>
+
+          <div id="pModels" class="models-list"></div>
+          <p class="field-help" data-i18n="أضف معرّف الموديل كما يطلبه المزوّد، والاسم الظاهر، وأقصى عدد توكنات.">أضف معرّف الموديل كما يطلبه المزوّد، والاسم الظاهر، وأقصى عدد توكنات.</p>
+        </div>
+
+        <div class="form-checks">
+          <label class="check">
+            <input type="checkbox" id="pEnabled" checked />
+            <span data-i18n="مفعّل">مفعّل</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="pPrimary" />
+            <span data-i18n="اجعله المزوّد الأساسي">اجعله المزوّد الأساسي</span>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal data-i18n="إلغاء">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="pSubmit" data-i18n="حفظ المزوّد">حفظ المزوّد</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal modal-sm" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" tabindex="-1" hidden>
+      <div class="modal-body">
+        <h2 id="confirmTitle" class="confirm-title" data-i18n="تأكيد">تأكيد</h2>
+        <p id="confirmText" class="confirm-text"></p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="confirmCancel" data-i18n="إلغاء">إلغاء</button>
+        <button type="button" class="btn btn-danger" id="confirmOk" data-i18n="تأكيد">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript" data-i18n="هذا التطبيق يحتاج JavaScript. فعّله في المتصفح ثم أعد تحميل الصفحة.">هذا التطبيق يحتاج JavaScript. فعّله في المتصفح ثم أعد تحميل الصفحة.</div>
+  </noscript>
+
+  <div id="artifactPanel" class="artifact-panel" hidden>
+    <div class="artifact-head">
+      <strong id="artifactTitle" data-i18n="لوحة الإنشاء">لوحة الإنشاء</strong>
+      <div class="artifact-actions">
+        <button type="button" class="btn btn-ghost btn-xs" id="artifactCopy" data-i18n="نسخ">نسخ</button>
+        <button type="button" class="btn btn-ghost btn-xs" id="artifactDownload" data-i18n="تنزيل">تنزيل</button>
+        <button type="button" class="btn btn-ghost btn-xs" id="artifactPreview" data-i18n="معاينة">معاينة</button>
+        <button type="button" class="icon-btn" id="artifactClose" aria-label="إغلاق">✕</button>
+      </div>
+    </div>
+    <div class="artifact-body">
+      <iframe id="artifactFrame" class="artifact-frame" sandbox="allow-scripts allow-forms allow-popups"></iframe>
+      <pre id="artifactCode" class="artifact-code" hidden></pre>
+    </div>
+  </div>
+
+  <script src="lang.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
