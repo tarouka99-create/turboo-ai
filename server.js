@@ -27,7 +27,7 @@ import { listProviders, addProvider, updateProvider, deleteProvider, findProvide
 import { chat, testProvider, listRemoteModels, listModelsFromCreds } from './chat.js';
 
 const HOST = process.env.TURBOO_HOST || '0.0.0.0';
-const PORT = Number(process.env.TURBOO_PORT || 4181);
+const PORT = Number(process.env.TURBOO_PORT || process.env.PORT || 4181);
 const PUBLIC_DIR = path.join(import.meta.dirname, 'public');
 const COOKIE = 'turboo_session';
 initFiles(db);
