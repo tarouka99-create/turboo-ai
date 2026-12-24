@@ -27,6 +27,7 @@ import { listProviders, addProvider, updateProvider, deleteProvider, findProvide
 import { chat, testProvider, listRemoteModels, listModelsFromCreds } from './chat.js';
 
 const HOST = process.env.TURBOO_HOST || '0.0.0.0';
+// PORT is what most hosts (Render, Railway, Fly) assign; TURBOO_PORT overrides it.
 const PORT = Number(process.env.TURBOO_PORT || process.env.PORT || 4181);
 const PUBLIC_DIR = path.join(import.meta.dirname, 'public');
 const COOKIE = 'turboo_session';
@@ -295,9 +296,12 @@ async function deliverCode(user, code, kind) {
   const minutes = 15;
   const mail = kind === 'reset' ? resetMail(code, minutes) : verificationMail(code, minutes);
   if (!mailReady()) {
+    // The code is logged, never returned to the browser: returning it would let
+    // anyone who knows an email take over that account.
     // eslint-disable-next-line no-console
     console.log('[mail:dev] ' + kind + ' → ' + user.email + ' : ' + code);
-    return { sent: false, devCode: code };
+    const dev = process.env.TURBOO_MAIL_DEV === '1';
+    return dev ? { sent: false, devCode: code } : { sent: false, mailUnavailable: true };
   }
   try {
     await sendMail({ to: user.email, subject: mail.subject, text: mail.text });
@@ -521,6 +525,20 @@ async function deliverCode(user, code, kind) {
     requireAdmin(ctx);
     return send(res, 200, adminState());
   }
+  if (pathname === '/api/admin/code' && method === 'POST') {
+    requireAdmin(ctx);
+    const body = await readJson(req);
+    const mail = String(body.email || '').trim().toLowerCase();
+    const row = db.prepare('SELECT * FROM users WHERE email = ?').get(mail);
+    if (!row) throw new AppError('not_found', 404, 'لا يوجد حساب بهذا الإيميل');
+    return send(res, 200, {
+      verified: Boolean(row.verified),
+      verifyExpires: row.verify_expires || null,
+      resetExpires: row.reset_expires || null,
+      note: 'الرمز الحقيقي لا يُخزَّن — ابحث في سجلات الخادم عن [mail:dev]',
+    });
+  }
+
   if (pathname === '/api/admin/site' && method === 'POST') {
     requireAdmin(ctx);
     const body = await readJson(req);
@@ -666,6 +684,37 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname;
 
   // ---- crawler files (generated so the public host is always correct) ----
+  // tiny help page for the one-file hotfix
+  if (pathname === '/fix' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تحميل server.js</title>
+<style>body{font-family:system-ui,sans-serif;background:#171514;color:#f2ede9;padding:24px;line-height:1.9}
+a.btn{display:block;background:#d97757;color:#fff;text-align:center;padding:16px;border-radius:12px;font-size:18px;text-decoration:none;margin:18px 0}
+ol{padding-inline-start:20px} code{background:#2a2623;padding:2px 6px;border-radius:4px}</style>
+<h2>الخطوة ١: حمّل الملف</h2>
+<a class="btn" href="/fix/server.js" download>⬇️ تحميل server.js</a>
+<p>إن لم يعمل، حمّل النسخة المضغوطة:</p>
+<a class="btn" style="background:#4a7" href="/fix-server.zip" download>⬇️ تحميل fix-server.zip</a>
+<h2>الخطوة ٢: ارفعه إلى GitHub</h2>
+<ol><li>افتح <code>github.com/tarouka99-create/turboo-ai/upload/main</code></li>
+<li>اضغط <b>choose your files</b> ← Downloads ← اختر <code>server.js</code></li>
+<li>مرّر لأسفل ← <b>Commit changes</b></li></ol>
+</html>`);
+  }
+
+  // one-click download of the current server.js (used to replace the file on GitHub)
+  if (pathname === '/fix/server.js' && req.method === 'GET') {
+    const buf = fs.readFileSync(path.join(import.meta.dirname, 'server.js'));
+    res.writeHead(200, {
+      'Content-Type': 'text/javascript; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="server.js"',
+      'Content-Length': buf.length,
+    });
+    return res.end(buf);
+  }
+
   if ((pathname === '/robots.txt' || pathname === '/sitemap.xml') && req.method === 'GET') {
     const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
     const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
