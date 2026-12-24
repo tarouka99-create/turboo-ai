@@ -10,4 +10,5 @@ if [ -f .env ]; then
   set +a
 fi
 
+export TURBOO_PORT="${TURBOO_PORT:-4181}"
 exec node --disable-warning=ExperimentalWarning server.js

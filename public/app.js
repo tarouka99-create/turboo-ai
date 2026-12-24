@@ -723,27 +723,27 @@ function updateTopbarSub() {
   const sub = document.getElementById('topbarSub');
   if (!sub) return;
   if (state.tab === 'admin') {
-    sub.textContent = 'لوحة الإدارة';
+    sub.textContent = tr('لوحة الإدارة');
     return;
   }
   if (!state.providers.length) {
-    sub.textContent = 'ما فيه مزوّد بعد';
+    sub.textContent = tr('ما فيه مزوّد بعد');
     return;
   }
   if (state.settings.groupMode) {
-    sub.textContent = 'وضع المجموعة مفعّل — كل المزوّدين يشاركون';
+    sub.textContent = tr('وضع المجموعة مفعّل — كل المزوّدين يشاركون');
     return;
   }
   if (state.selection.providerId === ALL_PROVIDERS) {
-    sub.textContent = 'كل الفريق';
+    sub.textContent = tr('كل الفريق');
     return;
   }
   const provider = findProvider(state.selection.providerId);
   if (provider) {
     const models = Array.isArray(provider.models) ? provider.models.length : 0;
-    sub.textContent = String(provider.name || 'مزوّد') + ' · ' + modelsCountText(models);
+    sub.textContent = String(provider.name || tr('مزوّد')) + ' · ' + modelsCountText(models);
   } else {
-    sub.textContent = 'كل الفريق';
+    sub.textContent = tr('كل الفريق');
   }
 }
 
@@ -885,13 +885,13 @@ function messageHtml(message) {
 
   if (message.role === 'error') {
     return '<div class="msg msg-error"><div class="msg-body">' +
-      '<div class="bubble bubble-error">' + escapeHtml(message.content) + '</div>' +
+      '<div class="bubble bubble-error" data-no-i18n>' + escapeHtml(message.content) + '</div>' +
       '</div></div>';
   }
 
   if (message.role === 'user') {
     return '<div class="msg msg-user">' +
-      '<div class="bubble bubble-user">' + escapeHtml(message.content) + renderFiles(message.attachments) + '</div>' +
+      '<div class="bubble bubble-user" data-no-i18n>' + escapeHtml(message.content) + renderFiles(message.attachments) + '</div>' +
       '</div>';
   }
 
@@ -919,7 +919,7 @@ function messageHtml(message) {
     : '';
 
   return '<div class="msg msg-assistant"><div class="msg-body">' +
-    '<div class="bubble bubble-assistant">' + escapeHtml(message.content) + '</div>' +
+    '<div class="bubble bubble-assistant" data-no-i18n>' + escapeHtml(message.content) + '</div>' +
     '<div class="msg-foot">' +
       '<span class="msg-agent">' + escapeHtml(providerName) + '</span>' +
       badges.join('') +
@@ -931,7 +931,7 @@ function messageHtml(message) {
 
 function typingHtml() {
   return '<div class="msg msg-assistant msg-typing"><div class="msg-body">' +
-    '<div class="bubble bubble-assistant typing-bubble">' +
+    '<div class="bubble bubble-assistant typing-bubble" data-no-i18n>' +
       '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>' +
     '</div></div></div>';
 }
@@ -1276,6 +1276,23 @@ async function handlePasswordChange(event) {
   } finally {
     setBusy(button, false);
   }
+}
+
+
+/* ---------- show / hide password ---------- */
+
+function bindPasswordToggles() {
+  document.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-pw]');
+    if (!btn) return;
+    const input = document.getElementById(btn.getAttribute('data-pw'));
+    if (!input) return;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? '🙈' : '👁';
+    btn.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+    input.focus({ preventScroll: true });
+  });
 }
 
 function bindModeEvents() {
@@ -1641,6 +1658,10 @@ function renderAuth() {
 /* ---------- e-mail verification & password reset ---------- */
 
 function devCodeNote(data) {
+  if (data && data.mailUnavailable) {
+    showAuthError(tr('البريد غير مهيّأ — اطلب رمز التحقق من مدير الموقع'));
+    return true;
+  }
   if (data && data.devCode) {
     showAuthError(tr('البريد غير مهيّأ — رمز التجربة:') + ' ' + data.devCode);
     return true;
@@ -2938,11 +2959,13 @@ async function changeThinking(value) {
 
 function applyLanguage(code) {
   if (!window.TurbooI18n) return;
+  // switch first, then rebuild the labels the app writes from templates
+  window.TurbooI18n.set(code);
   renderAgentChip();
   syncThinking();
   renderGroupButton();
   updateTopbarSub();
-  window.TurbooI18n.set(code);
+  renderUsage(state.usage);
 
   const select = document.getElementById('langSelect');
   if (select) select.value = window.TurbooI18n.lang;
@@ -3064,5 +3087,6 @@ function bindMenuEvents() {
 bindEvents();
 bindMenuEvents();
 bindModeEvents();
+bindPasswordToggles();
 applyLanguage((window.TurbooI18n && window.TurbooI18n.lang) || 'ar');
 boot();

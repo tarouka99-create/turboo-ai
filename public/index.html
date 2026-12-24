@@ -56,7 +56,10 @@
         </label>
         <label class="field">
           <span class="field-label" data-i18n="كلمة المرور">كلمة المرور</span>
-          <input id="loginPassword" class="input" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" required />
+          <span class="pw-row">
+              <input id="loginPassword" class="input" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" required />
+              <button type="button" class="pw-toggle" data-pw="loginPassword" aria-label="إظهار كلمة المرور" title="إظهار">👁</button>
+              </span>
         </label>
         <button type="submit" class="btn btn-primary btn-block" id="loginSubmit" data-i18n="دخول">دخول</button>
         <p class="auth-links">
@@ -71,7 +74,10 @@
         </label>
         <label class="field">
           <span class="field-label" data-i18n="كلمة المرور">كلمة المرور</span>
-          <input id="signupPassword" class="input" type="password" dir="ltr" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل" required />
+          <span class="pw-row">
+              <input id="signupPassword" class="input" type="password" dir="ltr" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل" required />
+              <button type="button" class="pw-toggle" data-pw="signupPassword" aria-label="إظهار كلمة المرور" title="إظهار">👁</button>
+              </span>
         </label>
         <div id="signupNote" class="form-note" hidden data-i18n="التسجيل مغلق حالياً">التسجيل مغلق حالياً</div>
         <button type="submit" class="btn btn-primary btn-block" id="signupSubmit" data-i18n="إنشاء الحساب">إنشاء الحساب</button>
@@ -111,7 +117,10 @@
         </label>
         <label class="field">
           <span class="field-label" data-i18n="كلمة المرور الجديدة">كلمة المرور الجديدة</span>
-          <input id="resetPassword" class="input" type="password" dir="ltr" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل" required />
+          <span class="pw-row">
+              <input id="resetPassword" class="input" type="password" dir="ltr" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل" required />
+              <button type="button" class="pw-toggle" data-pw="resetPassword" aria-label="إظهار كلمة المرور" title="إظهار">👁</button>
+              </span>
         </label>
         <button type="submit" class="btn btn-primary btn-block" id="resetSubmit" data-i18n="تغيير كلمة المرور">تغيير كلمة المرور</button>
         <p class="auth-links">
@@ -449,15 +458,24 @@
             <div id="passwordError" class="form-error" hidden></div>
             <label class="field">
               <span class="field-label" data-i18n="كلمة المرور الحالية">كلمة المرور الحالية</span>
+              <span class="pw-row">
               <input id="currentPassword" class="input" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••••" required />
+              <button type="button" class="pw-toggle" data-pw="currentPassword" aria-label="إظهار كلمة المرور" title="إظهار">👁</button>
+              </span>
             </label>
             <label class="field">
               <span class="field-label" data-i18n="كلمة المرور الجديدة">كلمة المرور الجديدة</span>
+              <span class="pw-row">
               <input id="newPassword" class="input" type="password" dir="ltr" autocomplete="new-password" minlength="8" placeholder="8 أحرف على الأقل" required />
+              <button type="button" class="pw-toggle" data-pw="newPassword" aria-label="إظهار كلمة المرور" title="إظهار">👁</button>
+              </span>
             </label>
             <label class="field">
               <span class="field-label" data-i18n="تأكيد كلمة المرور">تأكيد كلمة المرور</span>
+              <span class="pw-row">
               <input id="confirmPassword" class="input" type="password" dir="ltr" autocomplete="new-password" minlength="8" placeholder="أعد كتابتها" required />
+              <button type="button" class="pw-toggle" data-pw="confirmPassword" aria-label="إظهار كلمة المرور" title="إظهار">👁</button>
+              </span>
             </label>
             <button type="submit" class="btn btn-primary btn-sm" id="passwordSubmit" data-i18n="حفظ كلمة المرور">حفظ كلمة المرور</button>
           </form>
@@ -533,7 +551,10 @@
 
         <label class="field">
           <span class="field-label" data-i18n="مفتاح الـ API">مفتاح الـ API</span>
-          <input id="pApiKey" class="input" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="sk-…" />
+          <span class="pw-row">
+              <input id="pApiKey" class="input" type="password" dir="ltr" autocomplete="off" spellcheck="false" placeholder="sk-…" />
+              <button type="button" class="pw-toggle" data-pw="pApiKey" aria-label="إظهار كلمة المرور" title="إظهار">👁</button>
+              </span>
           <small class="field-help" id="pApiKeyHelp" data-i18n="عند التعديل، اتركه فارغاً للإبقاء على المفتاح الحالي.">عند التعديل، اتركه فارغاً للإبقاء على المفتاح الحالي.</small>
         </label>
 

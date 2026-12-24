@@ -2931,3 +2931,19 @@ html[dir="ltr"] .switch-input:checked + .switch::after {
 /* ---------- change password ---------- */
 .password-form { display: flex; flex-direction: column; gap: 9px; }
 .password-form .btn { align-self: flex-start; }
+
+/* ---------- show/hide password (button sits outside the field) ---------- */
+.pw-row { display: flex; align-items: stretch; gap: 6px; }
+.pw-row .input { flex: 1 1 auto; min-width: 0; }
+.pw-toggle {
+  flex: 0 0 auto;
+  width: 40px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-3);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pw-toggle:hover { border-color: var(--accent-border); opacity: 1; }

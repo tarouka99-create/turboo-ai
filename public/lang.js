@@ -96,9 +96,6 @@
     '{h} ساعة': { en: '{h} h', fr: '{h} h' },
     '{t} رمز من أصل {q}': { en: '{t} tokens out of {q}', fr: '{t} tokens sur {q}' },
     'الاستخدام': { en: 'Usage', fr: 'Utilisation' },
-    'رمز': { en: 'tokens', fr: 'tokens' },
-    'ساعة': { en: 'h', fr: 'h' },
-    'من الحصة': { en: 'of quota', fr: 'du quota' },
     'العربية': { en: 'Arabic', fr: 'Arabe' },
     'الإنجليزية': { en: 'English', fr: 'Anglais' },
     'الفرنسية': { en: 'French', fr: 'Français' },
@@ -301,7 +298,6 @@
     'مفتاح الـ API': { en: 'API key', fr: 'Clé API' },
     'مفتاح الـ API مطلوب': { en: 'API key required', fr: 'Clé API requise' },
     'مفعّل': { en: 'Enabled', fr: 'Activé' },
-    'من': { en: 'of', fr: 'sur' },
     'منخفض': { en: 'Low', fr: 'Faible' },
     'منخفض — low': { en: 'Low', fr: 'Faible' },
     'موديل': { en: 'model', fr: 'modèle' },
@@ -366,7 +362,7 @@
   const RTL = { ar: true };
   const LS_KEY = 'turboo.lang';
   const ARABIC = /[\u0600-\u06FF]/;
-  const SKIP = 'script, style, textarea, [data-no-i18n]';
+  const SKIP = 'script, style, textarea, .bubble, .artifact-code, [data-no-i18n]';
 
   let lang = 'ar';
   const originals = new WeakMap(); // text node -> original arabic text

@@ -228,6 +228,10 @@ console.log('=== language switching ===');
   const AR = /[\u0600-\u06FF]/;
   const menuText = doc.querySelector('#quickMenu').textContent;
   ok('the word «اللغة» itself is translated', /Language/.test(menuText), menuText.replace(/\s+/g,' ').slice(0,120));
+  const bubbleText = (doc.querySelector('.msg-assistant .bubble-assistant') || {}).textContent || '';
+  ok('Arabic reply text is never translated (regression)', bubbleText.indexOf('مرحبا من الوكيل') !== -1,
+     JSON.stringify(bubbleText.slice(0, 40)));
+  ok('no partial word substitution inside replies', bubbleText.indexOf('of الوكيل') === -1, bubbleText.slice(0, 40));
   ok('no Arabic text left in the whole menu', !AR.test(menuText),
      (menuText.match(/[\u0600-\u06FF][^\n]{0,40}/) || [''])[0]);
   // message bodies are user/provider content and must stay untouched;
@@ -449,6 +453,18 @@ console.log('=== change password (settings) ===');
      JSON.stringify(passwordPuts[0] || {}));
   await waitFor(() => $('currentPassword').value === '', 'fields cleared');
   ok('the fields are cleared after success', $('currentPassword').value === '');
+}
+
+console.log('=== show/hide password ===');
+{
+  const eye = doc.querySelector('[data-pw="loginPassword"]');
+  ok('password fields have an eye toggle', doc.querySelectorAll('[data-pw]').length >= 7,
+     String(doc.querySelectorAll('[data-pw]').length));
+  ok('login password starts hidden', $('loginPassword').type === 'password');
+  click(eye);
+  ok('the eye reveals the password', $('loginPassword').type === 'text');
+  click(eye);
+  ok('clicking again hides it', $('loginPassword').type === 'password');
 }
 
 console.log('=== errors ===');
